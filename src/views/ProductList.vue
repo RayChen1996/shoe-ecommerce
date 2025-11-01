@@ -34,9 +34,14 @@
 
           <!-- Main Content -->
           <main class="main-content">
-            <div class="product-grid">
+            <div v-if="isLoading" class="state-message">商品載入中...</div>
+            <div v-else-if="error" class="state-message error">{{ error }}</div>
+            <div v-else-if="!paginatedProducts.length" class="state-message">
+              目前沒有可顯示的商品。
+            </div>
+            <div v-else class="product-grid">
               <ProductCard
-                v-for="product in products"
+                v-for="product in paginatedProducts"
                 :key="product.id"
                 :product="product"
                 @click="goToProduct(product.id)"
@@ -45,6 +50,7 @@
 
             <!-- Pagination -->
             <Pagination
+              v-if="totalPages > 1 && !isLoading && !error"
               :current-page="currentPage"
               :total-pages="totalPages"
               @page-change="handlePageChange"
@@ -72,6 +78,7 @@
 import Layout from "../components/Layout.vue";
 import ProductCard from "../components/ProductCard.vue";
 import Pagination from "../components/Pagination.vue";
+import { fetchAllProducts } from "../services/api";
 
 export default {
   name: "ProductList",
@@ -83,66 +90,43 @@ export default {
   data() {
     return {
       currentPage: 1,
-      totalPages: 30,
-      products: [
-        {
-          id: 1,
-          name: "PLATFORM 404",
-          price: 2800,
-          image: "/images/platform-404.jpg",
-        },
-        {
-          id: 2,
-          name: "VM001",
-          price: 2480,
-          image: "/images/vm001.jpg",
-        },
-        {
-          id: 3,
-          name: "Molly Kiss",
-          price: 4008,
-          image: "/images/molly-kiss.jpg",
-        },
-        {
-          id: 4,
-          name: "BOOMBLOK",
-          price: 3200,
-          image: "/images/boombrok.jpg",
-        },
-        {
-          id: 5,
-          name: "RUNER",
-          price: 4800,
-          image: "/images/runer.jpg",
-        },
-        {
-          id: 6,
-          name: "Sugar Snap",
-          price: 3200,
-          image: "/images/sugar-snap.jpg",
-        },
-        {
-          id: 7,
-          name: "NeoFoam",
-          price: 3600,
-          image: "/images/neofoam.jpg",
-        },
-        {
-          id: 8,
-          name: "Classic Pro",
-          price: 2800,
-          image: "/images/classic-pro.jpg",
-        },
-        {
-          id: 9,
-          name: "Urban Walk",
-          price: 2400,
-          image: "/images/urban-walk.jpg",
-        },
-      ],
+      pageSize: 9,
+      allProducts: [],
+      isLoading: false,
+      error: null,
     };
   },
+  computed: {
+    totalPages() {
+      return this.allProducts.length
+        ? Math.ceil(this.allProducts.length / this.pageSize)
+        : 1;
+    },
+    paginatedProducts() {
+      const start = (this.currentPage - 1) * this.pageSize;
+      return this.allProducts.slice(start, start + this.pageSize);
+    },
+  },
+  created() {
+    this.loadProducts();
+  },
   methods: {
+    async loadProducts() {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        this.allProducts = await fetchAllProducts();
+
+        if (this.currentPage > this.totalPages) {
+          this.currentPage = 1;
+        }
+      } catch (error) {
+        this.error = error.message || "載入商品列表時發生錯誤。";
+      } finally {
+        this.isLoading = false;
+      }
+    },
     goToProduct(id) {
       this.$router.push(`/product/${id}`);
     },
@@ -150,9 +134,9 @@ export default {
       this.$router.push("/login");
     },
     handlePageChange(page) {
-      this.currentPage = page;
-      // 這裡可以實作載入新頁面的邏輯
-      console.log("Page changed to:", page);
+      if (page >= 1 && page <= this.totalPages) {
+        this.currentPage = page;
+      }
     },
   },
 };
@@ -241,6 +225,16 @@ export default {
   color: white;
   font-size: 1.3rem;
   font-weight: 600;
+}
+
+.state-message {
+  text-align: center;
+  color: var(--text-light);
+  padding: 2rem 0;
+}
+
+.state-message.error {
+  color: #d32f2f;
 }
 
 @media (max-width: 768px) {
