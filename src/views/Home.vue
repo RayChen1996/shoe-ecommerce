@@ -24,7 +24,12 @@
       <div class="container">
         <h2 class="section-title">New Arrival</h2>
         <p class="section-subtitle">最新商品</p>
-        <div class="product-grid">
+        <div v-if="isLoading" class="state-message">商品載入中...</div>
+        <div v-else-if="error" class="state-message error">{{ error }}</div>
+        <div v-else-if="!newArrivals.length" class="state-message">
+          目前沒有可顯示的商品。
+        </div>
+        <div v-else class="product-grid">
           <ProductCard
             v-for="product in newArrivals"
             :key="product.id"
@@ -39,7 +44,12 @@
     <section class="recommended">
       <div class="container">
         <h2 class="section-title">推薦商品</h2>
-        <div class="product-grid">
+        <div v-if="isLoading" class="state-message">商品載入中...</div>
+        <div v-else-if="error" class="state-message error">{{ error }}</div>
+        <div v-else-if="!recommendedProducts.length" class="state-message">
+          目前沒有可顯示的商品。
+        </div>
+        <div v-else class="product-grid">
           <ProductCard
             v-for="product in recommendedProducts"
             :key="product.id"
@@ -62,7 +72,12 @@
     <section class="more-products">
       <div class="container">
         <h2 class="section-title">更多商品</h2>
-        <div class="product-grid">
+        <div v-if="isLoading" class="state-message">商品載入中...</div>
+        <div v-else-if="error" class="state-message error">{{ error }}</div>
+        <div v-else-if="!moreProducts.length" class="state-message">
+          目前沒有可顯示的商品。
+        </div>
+        <div v-else class="product-grid">
           <ProductCard
             v-for="product in moreProducts"
             :key="product.id"
@@ -96,6 +111,7 @@
 import Layout from "../components/Layout.vue";
 import ProductCard from "../components/ProductCard.vue";
 import Banner from "../components/Banner.vue";
+import { fetchProducts } from "../services/api";
 
 export default {
   name: "Home",
@@ -106,95 +122,37 @@ export default {
   },
   data() {
     return {
-      newArrivals: [
-        {
-          id: 1,
-          name: "PLATFORM 404",
-          price: 2800,
-          image: "/images/platform-404.jpg",
-          isNew: true,
-        },
-        {
-          id: 2,
-          name: "VM001",
-          price: 2480,
-          image: "/images/vm001.jpg",
-          isNew: true,
-        },
-        {
-          id: 3,
-          name: "Molly Kiss",
-          price: 4008,
-          image: "/images/molly-kiss.jpg",
-          isNew: true,
-        },
-        {
-          id: 4,
-          name: "BOOMBLOK",
-          price: 3200,
-          image: "/images/boombrok.jpg",
-          isNew: true,
-        },
-      ],
-      recommendedProducts: [
-        {
-          id: 5,
-          name: "RUNER",
-          price: 4800,
-          image: "/images/runer.jpg",
-          isNew: true,
-        },
-        {
-          id: 6,
-          name: "Sugar Snap",
-          price: 3200,
-          image: "/images/sugar-snap.jpg",
-          isNew: true,
-        },
-        {
-          id: 7,
-          name: "NeoFoam",
-          price: 3600,
-          image: "/images/neofoam.jpg",
-          isNew: true,
-        },
-        {
-          id: 8,
-          name: "Classic Pro",
-          price: 2800,
-          image: "/images/classic-pro.jpg",
-          isNew: true,
-        },
-      ],
-      moreProducts: [
-        {
-          id: 9,
-          name: "Urban Walk",
-          price: 2400,
-          image: "/images/urban-walk.jpg",
-        },
-        {
-          id: 10,
-          name: "Street Style",
-          price: 3000,
-          image: "/images/street-style.jpg",
-        },
-        {
-          id: 11,
-          name: "Comfort Plus",
-          price: 2200,
-          image: "/images/comfort-plus.jpg",
-        },
-        {
-          id: 12,
-          name: "Sport Max",
-          price: 4200,
-          image: "/images/sport-max.jpg",
-        },
-      ],
+      newArrivals: [],
+      recommendedProducts: [],
+      moreProducts: [],
+      isLoading: false,
+      error: null,
     };
   },
+  created() {
+    this.loadProducts();
+  },
   methods: {
+    async loadProducts() {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const products = await fetchProducts({ limit: 12, sort: "desc" });
+        const taggedProducts = products.map((product, index) => ({
+          ...product,
+          isNew: index < 4,
+        }));
+
+        this.newArrivals = taggedProducts.slice(0, 4);
+        this.recommendedProducts = taggedProducts.slice(4, 8);
+        this.moreProducts = taggedProducts.slice(8, 12);
+      } catch (error) {
+        this.error = error.message || "載入商品時發生錯誤。";
+      } finally {
+        this.isLoading = false;
+      }
+    },
     goToProducts() {
       this.$router.push("/products");
     },
@@ -371,5 +329,15 @@ export default {
     gap: 1rem;
     text-align: center;
   }
+}
+
+.state-message {
+  text-align: center;
+  color: var(--text-light);
+  padding: 2rem 0;
+}
+
+.state-message.error {
+  color: #d32f2f;
 }
 </style>

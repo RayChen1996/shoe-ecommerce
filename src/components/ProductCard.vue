@@ -1,7 +1,14 @@
 <template>
   <div class="product-card" @click="$emit('click')">
-    <div class="product-image">
-      <div class="image-placeholder">
+    <div class="product-image" :class="{ 'has-photo': !!product.image }">
+      <img
+        v-if="product.image"
+        :src="product.image"
+        :alt="product.name"
+        class="product-photo"
+        loading="lazy"
+      />
+      <div v-else class="image-placeholder">
         <div class="shoe-icon"></div>
       </div>
       <div class="product-badges" v-if="product.isNew">
@@ -50,6 +57,17 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.product-image.has-photo {
+  background: white;
+}
+
+.product-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1.5rem;
 }
 
 .image-placeholder {

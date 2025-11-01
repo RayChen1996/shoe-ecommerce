@@ -5,145 +5,181 @@
         <div class="page-layout">
           <!-- Main Content -->
           <main class="main-content">
-            <div class="product-info">
-              <h1 class="product-title">Platform 404</h1>
-              <p class="product-price">NT$2,600</p>
-            </div>
+            <div v-if="isLoading" class="state-message">商品載入中...</div>
+            <div v-else-if="error" class="state-message error">{{ error }}</div>
+            <div v-else-if="!product" class="state-message">找不到對應的商品。</div>
+            <div v-else class="product-content">
+              <div class="product-info">
+                <h1 class="product-title">{{ product.name }}</h1>
+                <p class="product-price">{{ formattedPrice }}</p>
+              </div>
 
-            <!-- Product Images -->
-            <div class="product-images">
-              <div class="image-grid">
-                <div
-                  v-for="i in 8"
-                  :key="i"
-                  class="image-item"
-                  :class="{ active: i === 1 }"
-                >
-                  <div class="image-placeholder">
-                    <div class="shoe-icon"></div>
+              <!-- Product Images -->
+              <div class="product-images">
+                <div class="image-grid">
+                  <div
+                    v-for="(image, index) in galleryImages"
+                    :key="index"
+                    class="image-item"
+                    :class="{ active: index === 0 }"
+                  >
+                    <img
+                      v-if="image"
+                      :src="image"
+                      :alt="`${product.name} 圖片 ${index + 1}`"
+                      class="gallery-photo"
+                      loading="lazy"
+                    />
+                    <div v-else class="image-placeholder">
+                      <div class="shoe-icon"></div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Product Description -->
-            <div class="product-description">
-              <p>
-                這是一款結合時尚與舒適的運動鞋，採用高品質材料製作，適合日常穿著和輕度運動。設計簡約大方，配色經典，是您鞋櫃中不可或缺的單品。
-              </p>
-            </div>
+              <!-- Product Description -->
+              <div class="product-description">
+                <p>{{ productDescription }}</p>
+              </div>
 
-            <!-- Color Selection -->
-            <div class="color-selection">
-              <h3 class="section-title">顏色</h3>
-              <div class="color-options">
-                <div class="color-option active">
-                  <div class="color-circle navy"></div>
-                  <span>Navy</span>
-                </div>
-                <div class="color-option">
-                  <div class="color-circle beige"></div>
-                  <span>Beige</span>
+              <!-- Color Selection -->
+              <div class="color-selection">
+                <h3 class="section-title">顏色</h3>
+                <div class="color-options">
+                  <div class="color-option active">
+                    <div class="color-circle navy"></div>
+                    <span>Navy</span>
+                  </div>
+                  <div class="color-option">
+                    <div class="color-circle beige"></div>
+                    <span>Beige</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Size Selection -->
-            <div class="size-selection">
-              <h3 class="section-title">尺寸</h3>
-              <div class="size-grid">
-                <button
-                  v-for="size in sizes"
-                  :key="size.value"
-                  class="size-btn"
-                  :class="{ active: size.value === selectedSize }"
-                  @click="selectSize(size.value)"
-                >
-                  {{ size.value }}<br />
-                  <small>({{ size.cm }}cm)</small>
+              <!-- Size Selection -->
+              <div class="size-selection">
+                <h3 class="section-title">尺寸</h3>
+                <div class="size-grid">
+                  <button
+                    v-for="size in sizes"
+                    :key="size.value"
+                    class="size-btn"
+                    :class="{ active: size.value === selectedSize }"
+                    @click="selectSize(size.value)"
+                  >
+                    {{ size.value }}<br />
+                    <small>({{ size.cm }}cm)</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="action-buttons">
+                <button class="btn btn-outline wishlist-btn">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    ></path>
+                  </svg>
+                  加入會員
+                </button>
+                <button class="btn btn-secondary buy-btn">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="m1 1 4 4 13 13"></path>
+                  </svg>
+                  立即購買
                 </button>
               </div>
-            </div>
 
-            <!-- Action Buttons -->
-            <div class="action-buttons">
-              <button class="btn btn-outline wishlist-btn">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                  ></path>
-                </svg>
-                加入會員
-              </button>
-              <button class="btn btn-secondary buy-btn">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="9" cy="21" r="1"></circle>
-                  <circle cx="20" cy="21" r="1"></circle>
-                  <path d="m1 1 4 4 13 13"></path>
-                </svg>
-                立即購買
-              </button>
-            </div>
+              <!-- Product Details -->
+              <div class="product-details">
+                <h3 class="section-title">商品詳情</h3>
+                <ul class="details-list">
+                  <li>鞋面材質: Synthetic Leather</li>
+                  <li>內裡: 透氣網布</li>
+                  <li>鞋底: 2cm 防滑橡膠底</li>
+                  <li>產地: 台灣</li>
+                  <li>製造日期: 2022年10月</li>
+                </ul>
+              </div>
 
-            <!-- Product Details -->
-            <div class="product-details">
-              <h3 class="section-title">商品詳情</h3>
-              <ul class="details-list">
-                <li>鞋面材質: Synthetic Leather</li>
-                <li>內裡: 透氣網布</li>
-                <li>鞋底: 2cm 防滑橡膠底</li>
-                <li>產地: 台灣</li>
-                <li>製造日期: 2022年10月</li>
-              </ul>
-            </div>
+              <!-- Shipping Info -->
+              <div class="shipping-info">
+                <h3 class="section-title">運送資訊</h3>
+                <ul class="info-list">
+                  <li>全台免運費</li>
+                  <li>3-5個工作天送達</li>
+                  <li>提供貨到付款服務</li>
+                  <li>可指定送達時間</li>
+                </ul>
+              </div>
 
-            <!-- Shipping Info -->
-            <div class="shipping-info">
-              <h3 class="section-title">運送資訊</h3>
-              <ul class="info-list">
-                <li>全台免運費</li>
-                <li>3-5個工作天送達</li>
-                <li>提供貨到付款服務</li>
-                <li>可指定送達時間</li>
-              </ul>
-            </div>
+              <!-- Return Policy -->
+              <div class="return-policy">
+                <h3 class="section-title">退換貨方式</h3>
+                <ul class="info-list">
+                  <li>7天鑑賞期</li>
+                  <li>商品需保持全新狀態</li>
+                  <li>提供完整包裝</li>
+                  <li>退貨運費由買方負擔</li>
+                </ul>
+              </div>
 
-            <!-- Return Policy -->
-            <div class="return-policy">
-              <h3 class="section-title">退換貨方式</h3>
-              <ul class="info-list">
-                <li>7天鑑賞期</li>
-                <li>商品需保持全新狀態</li>
-                <li>提供完整包裝</li>
-                <li>退貨運費由買方負擔</li>
-              </ul>
+              <div class="recommended-products">
+                <h3 class="section-title">你可能也喜歡...</h3>
+                <div v-if="primaryRecommendation" class="recommended-item">
+                  <div class="recommended-image">
+                    <img
+                      v-if="primaryRecommendation.image"
+                      :src="primaryRecommendation.image"
+                      :alt="primaryRecommendation.name"
+                      class="recommended-photo"
+                      loading="lazy"
+                    />
+                    <div v-else class="image-placeholder">
+                      <div class="shoe-icon"></div>
+                    </div>
+                  </div>
+                  <div class="recommended-info">
+                    <h4>{{ primaryRecommendation.name }}</h4>
+                    <p>{{ formatPrice(primaryRecommendation.price) }}</p>
+                  </div>
+                </div>
+                <p v-else class="state-message">目前沒有推薦商品。</p>
+              </div>
             </div>
           </main>
 
           <!-- Sticky Sidebar -->
-          <aside class="sticky-sidebar">
+          <aside
+            class="sticky-sidebar"
+            v-if="!isLoading && !error && product"
+          >
             <div class="sidebar-content">
               <div class="product-info">
-                <h2 class="product-title">Platform 404</h2>
-                <p class="product-price">NT$2,600</p>
+                <h2 class="product-title">{{ product.name }}</h2>
+                <p class="product-price">{{ formattedPrice }}</p>
               </div>
 
               <div class="product-description">
-                <p>這是一款結合時尚與舒適的運動鞋，採用高品質材料製作。</p>
+                <p>{{ productDescription }}</p>
               </div>
 
               <div class="color-selection">
@@ -209,18 +245,24 @@
                 </button>
               </div>
 
-              <!-- You Might Also Like -->
-              <div class="recommended-products">
+              <div class="recommended-products" v-if="primaryRecommendation">
                 <h3 class="section-title">你可能也喜歡...</h3>
                 <div class="recommended-item">
                   <div class="recommended-image">
-                    <div class="image-placeholder">
+                    <img
+                      v-if="primaryRecommendation.image"
+                      :src="primaryRecommendation.image"
+                      :alt="primaryRecommendation.name"
+                      class="recommended-photo"
+                      loading="lazy"
+                    />
+                    <div v-else class="image-placeholder">
                       <div class="shoe-icon"></div>
                     </div>
                   </div>
                   <div class="recommended-info">
-                    <h4>VM001</h4>
-                    <p>NT$2,400</p>
+                    <h4>{{ primaryRecommendation.name }}</h4>
+                    <p>{{ formatPrice(primaryRecommendation.price) }}</p>
                   </div>
                 </div>
               </div>
@@ -229,25 +271,39 @@
         </div>
 
         <!-- You Might Also Like Section -->
-        <section class="recommended-section">
+        <section
+          class="recommended-section"
+          v-if="!isLoading && !error && product"
+        >
           <h2 class="section-title">你可能也喜歡...</h2>
-          <div class="recommended-grid">
+          <div
+            v-if="secondaryRecommendations.length"
+            class="recommended-grid"
+          >
             <div
               class="recommended-card"
-              v-for="product in recommendedProducts"
+              v-for="product in secondaryRecommendations"
               :key="product.id"
             >
               <div class="recommended-image">
-                <div class="image-placeholder">
+                <img
+                  v-if="product.image"
+                  :src="product.image"
+                  :alt="product.name"
+                  class="recommended-photo"
+                  loading="lazy"
+                />
+                <div v-else class="image-placeholder">
                   <div class="shoe-icon"></div>
                 </div>
               </div>
               <div class="recommended-info">
                 <h4>{{ product.name }}</h4>
-                <p>NT${{ product.price.toLocaleString() }}</p>
+                <p>{{ formatPrice(product.price) }}</p>
               </div>
             </div>
           </div>
+          <p v-else class="state-message">目前沒有推薦商品。</p>
         </section>
 
         <!-- Membership Banner -->
@@ -268,6 +324,7 @@
 
 <script>
 import Layout from "../components/Layout.vue";
+import { fetchProductById, fetchProducts } from "../services/api";
 
 export default {
   name: "ProductDetail",
@@ -286,20 +343,91 @@ export default {
         { value: 41, cm: "25.0" },
         { value: 42, cm: "25.5" },
       ],
-      recommendedProducts: [
-        { id: 1, name: "VM001", price: 2400 },
-        { id: 2, name: "Melty Kiss", price: 2400 },
-        { id: 3, name: "BOOMBLOK", price: 2200 },
-        { id: 4, name: "Sugar Snap", price: 1200 },
-      ],
+      product: null,
+      recommendedProducts: [],
+      isLoading: false,
+      error: null,
     };
   },
+  computed: {
+    formattedPrice() {
+      return this.product ? `NT$${this.product.price.toLocaleString()}` : "";
+    },
+    productDescription() {
+      return (
+        this.product?.description ||
+        "這是一款結合時尚與舒適的運動鞋，採用高品質材料製作。"
+      );
+    },
+    galleryImages() {
+      if (!this.product) {
+        return new Array(8).fill(null);
+      }
+
+      const placeholders = new Array(7).fill(null);
+      return [this.product.image, ...placeholders];
+    },
+    primaryRecommendation() {
+      return this.recommendedProducts.length
+        ? this.recommendedProducts[0]
+        : null;
+    },
+    secondaryRecommendations() {
+      return this.recommendedProducts.slice(0, 4);
+    },
+  },
+  created() {
+    this.loadProduct();
+  },
+  watch: {
+    "$route.params.id": "loadProduct",
+  },
   methods: {
+    async loadProduct() {
+      const productId = this.$route.params.id;
+
+      if (!productId) {
+        this.error = "找不到對應的商品。";
+        this.product = null;
+        return;
+      }
+
+      this.isLoading = true;
+      this.error = null;
+      this.recommendedProducts = [];
+
+      try {
+        const product = await fetchProductById(productId);
+        this.product = product;
+
+        try {
+          const recommendations = await fetchProducts({ limit: 8, sort: "desc" });
+          this.recommendedProducts = recommendations
+            .filter((item) => item.id !== product.id)
+            .slice(0, 4);
+        } catch (recommendationError) {
+          console.error(recommendationError);
+          this.recommendedProducts = [];
+        }
+      } catch (error) {
+        this.error = error.message || "載入商品資訊時發生錯誤。";
+        this.product = null;
+      } finally {
+        this.isLoading = false;
+      }
+    },
     selectSize(size) {
       this.selectedSize = size;
     },
     goToLogin() {
       this.$router.push("/login");
+    },
+    formatPrice(value) {
+      if (typeof value !== "number") {
+        return "--";
+      }
+
+      return `NT$${value.toLocaleString()}`;
     },
   },
 };
@@ -536,6 +664,35 @@ export default {
   font-size: 0.8rem;
   color: var(--primary-color);
   font-weight: 600;
+}
+
+.product-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.gallery-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1rem;
+}
+
+.recommended-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.state-message {
+  text-align: center;
+  color: var(--text-light);
+  padding: 1.5rem 0;
+}
+
+.state-message.error {
+  color: #d32f2f;
 }
 
 .recommended-section {
